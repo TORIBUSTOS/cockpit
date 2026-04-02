@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HASTUR War Room - UI/UX Pro Max Upgrade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #07070b;
+      --bg-surface: #0d0d12;
+      --bg-elevated: #1a1a22;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1a1;
+      --text-tertiary: #6b6b7a;
+      --border-default: #2a2a3a;
+      --color-success: #10b981;
+      --color-error: #ef4444;
+      --color-warning: #f59e0b;
+      --color-info: #3b82f6;
+      --color-claude: #a855f7;
+      --color-rosario: #ec4899;
+      --color-gemini: #3b82f6;
+      --color-tori: #eab308;
+
+      --duration-fast: 150ms;
+      --duration-normal: 300ms;
+      --timing-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --timing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      line-height: 1.6;
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(168, 85, 247, 0);
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn var(--duration-normal) var(--timing-ease-out);
+    }
+
+    .animate-slide-up {
+      animation: slideUp var(--duration-normal) var(--timing-ease-out);
+    }
+
+    .animate-scale-in {
+      animation: scaleIn var(--duration-normal) var(--timing-spring);
+    }
+
+    .animate-pulse-glow {
+      animation: pulse-glow 2s infinite;
+    }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(13, 13, 18, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(42, 42, 58, 0.5);
+    }
+
+    /* Hover effects */
+    .card-interactive {
+      transition: transform var(--duration-fast) var(--timing-ease-out),
+                  box-shadow var(--duration-fast) var(--timing-ease-out),
+                  background-color var(--duration-fast) var(--timing-ease-out);
+    }
+
+    .card-interactive:hover {
+      transform: scale(1.02);
+      box-shadow: 0 20px 40px rgba(168, 85, 247, 0.15);
+      background-color: var(--bg-elevated);
+    }
+
+    .card-interactive:active {
+      transform: scale(0.98);
+    }
+
+    /* Button effects */
+    .btn-interactive {
+      transition: all var(--duration-fast) var(--timing-ease-out);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(168, 85, 247, 0.3);
+    }
+
+    .btn-interactive:active {
+      transform: scale(0.95);
+    }
+
+    /* Staggered animation */
+    .stagger-item {
+      opacity: 0;
+      animation: fadeIn var(--duration-normal) var(--timing-ease-out) forwards;
+    }
+
+    .stagger-item:nth-child(1) { animation-delay: 0ms; }
+    .stagger-item:nth-child(2) { animation-delay: 30ms; }
+    .stagger-item:nth-child(3) { animation-delay: 60ms; }
+    .stagger-item:nth-child(4) { animation-delay: 90ms; }
+    .stagger-item:nth-child(5) { animation-delay: 120ms; }
+
+    /* Focus states */
+    .input-interactive:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1),
+                  inset 0 0 20px rgba(168, 85, 247, 0.05);
+      border-color: var(--color-claude);
+    }
+
+    /* Number animation */
+    .number-animate {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Icon animation */
+    .icon-rotate:hover {
+      animation: spin 0.6s linear;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="flex h-screen bg-[#07070b]">
+    <!-- Activity Bar (Left Sidebar) -->
+    <div class="w-[60px] bg-[#0d0d12] border-r border-[#2a2a3a] flex flex-col items-center py-4 gap-4">
+      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-lg animate-pulse-glow">
+        🧠
+      </div>
+      <nav class="flex flex-col gap-3 flex-1">
+        <button class="w-10 h-10 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center hover:bg-purple-500/30 transition-all" title="Orquestar">⚙️</button>
+        <button class="w-10 h-10 rounded-lg text-gray-400 hover:text-purple-400 hover:bg-purple-500/10 flex items-center justify-center transition-all" title="Trabajos">📋</button>
+        <button class="w-10 h-10 rounded-lg text-gray-400 hover:text-purple-400 hover:bg-purple-500/10 flex items-center justify-center transition-all" title="Docs">📖</button>
+        <button class="w-10 h-10 rounded-lg text-gray-400 hover:text-purple-400 hover:bg-purple-500/10 flex items-center justify-center transition-all" title="Temas">🎨</button>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <div class="h-14 bg-[#0d0d12]/95 border-b border-[#2a2a3a] flex items-center px-6 backdrop-blur-sm">
+        <div class="text-sm text-gray-400">
+          <span class="text-purple-400">Orquestar</span> <span class="mx-2">/</span> <span>HASTUR</span>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="flex-1 overflow-auto p-8">
+        <div class="max-w-6xl mx-auto space-y-8">
+          <!-- Header -->
+          <div class="animate-fade-in">
+            <h1 class="text-4xl font-bold text-white mb-2">Orquestador</h1>
+            <p class="text-gray-400">Proyecto: <span class="text-purple-300">HASTUR</span></p>
+          </div>
+
+          <!-- Vision Panel (MEJORADO) -->
+          <div class="glass p-8 rounded-2xl border border-[#2a2a3a] animate-slide-up" style="animation-delay: 50ms;">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white">
+                👁️
+              </div>
+              <h2 class="text-xl font-semibold text-white">Panel de Visión</h2>
+              <span class="ml-auto text-xs px-3 py-1 rounded-full bg-blue-500/20 text-blue-300">F1</span>
+            </div>
+            <textarea
+              class="w-full h-32 bg-[#0d0d12] border border-[#2a2a3a] rounded-xl p-4 text-white placeholder-gray-600 input-interactive focus:ring-2 focus:ring-purple-500/50 resize-none"
+              placeholder="Un IDE para dirigir 3 agentes IA sin cambiar de ventana"
+            >Un IDE para dirigir 3 agentes IA sin cambiar de ventana</textarea>
+            <div class="flex gap-4 mt-4 justify-end">
+              <button class="px-6 py-2 rounded-lg bg-[#1a1a22] text-gray-300 border border-[#2a2a3a] hover:border-purple-500/50 transition-all btn-interactive">
+                📁 Guardar Visión
+              </button>
+              <button class="px-6 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium btn-interactive">
+                ✈️ Enviar a Rosario
+              </button>
+            </div>
+          </div>
+
+          <!-- Agentes Disponibles (MEJORADO CON STAGGER) -->
+          <div>
+            <h3 class="text-lg font-semibold text-white mb-4">Agentes Disponibles</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Agent Card 1 -->
+              <div class="glass p-6 rounded-2xl border border-[#2a2a3a] card-interactive stagger-item" style="animation-delay: 100ms;">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center text-xl">
+                    🧬
+                  </div>
+                  <div>
+                    <h4 class="text-white font-semibold">Roo-Cline</h4>
+                    <p class="text-xs text-gray-500">Claude / GPT / Gemini</p>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <span class="text-xs px-2 py-1 rounded bg-purple-500/20 text-purple-300">Claude</span>
+                  <span class="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">Active</span>
+                </div>
+              </div>
+
+              <!-- Agent Card 2 -->
+              <div class="glass p-6 rounded-2xl border border-[#2a2a3a] card-interactive stagger-item" style="animation-delay: 130ms;">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-600 flex items-center justify-center text-xl">
+                    ⚡
+                  </div>
+                  <div>
+                    <h4 class="text-white font-semibold">Continue</h4>
+                    <p class="text-xs text-gray-500">Multi-modelo</p>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <span class="text-xs px-2 py-1 rounded bg-blue-500/20 text-blue-300">OpenAI</span>
+                  <span class="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">Active</span>
+                </div>
+              </div>
+
+              <!-- Agent Card 3 -->
+              <div class="glass p-6 rounded-2xl border border-[#2a2a3a] card-interactive stagger-item" style="animation-delay: 160ms;">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-600 to-teal-600 flex items-center justify-center text-xl">
+                    🌊
+                  </div>
+                  <div>
+                    <h4 class="text-white font-semibold">Windsurf</h4>
+                    <p class="text-xs text-gray-500">Claude / GPT</p>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <span class="text-xs px-2 py-1 rounded bg-purple-500/20 text-purple-300">Claude</span>
+                  <span class="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">Active</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statistics Panel (MEJORADO) -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass p-6 rounded-2xl border border-[#2a2a3a] animate-scale-in" style="animation-delay: 200ms;">
+              <p class="text-gray-400 text-sm mb-2">Total</p>
+              <p class="text-3xl font-bold text-white number-animate">0</p>
+              <div class="mt-2 h-1 w-full bg-[#1a1a22] rounded-full overflow-hidden">
+                <div class="h-full w-0 bg-gradient-to-r from-purple-600 to-blue-600" style="animation: slideWidth 2s ease-out infinite;"></div>
+              </div>
+            </div>
+
+            <div class="glass p-6 rounded-2xl border border-[#2a2a3a] animate-scale-in" style="animation-delay: 230ms;">
+              <p class="text-gray-400 text-sm mb-2">Completados</p>
+              <p class="text-3xl font-bold text-emerald-400 number-animate">0</p>
+              <p class="text-xs text-emerald-600 mt-2">✓ Todos OK</p>
+            </div>
+
+            <div class="glass p-6 rounded-2xl border border-[#2a2a3a] animate-scale-in" style="animation-delay: 260ms;">
+              <p class="text-gray-400 text-sm mb-2">Pendientes</p>
+              <p class="text-3xl font-bold text-amber-400 number-animate">0</p>
+              <p class="text-xs text-amber-600 mt-2">⏳ Esperando...</p>
+            </div>
+
+            <div class="glass p-6 rounded-2xl border border-[#2a2a3a] animate-scale-in" style="animation-delay: 290ms;">
+              <p class="text-gray-400 text-sm mb-2">Fallidos</p>
+              <p class="text-3xl font-bold text-red-400 number-animate">0</p>
+              <p class="text-xs text-red-600 mt-2">✕ Sin errores</p>
+            </div>
+          </div>
+
+          <!-- Blocks Example (MEJORADO) -->
+          <div>
+            <h3 class="text-lg font-semibold text-white mb-4">Bloques en Ejecución</h3>
+            <div class="space-y-3">
+              <div class="glass p-4 rounded-xl border border-purple-500/30 card-interactive stagger-item" style="animation-delay: 320ms;">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h4 class="text-white font-semibold">BN-001: Setup React + Modelo de Datos</h4>
+                    <p class="text-sm text-gray-400 mt-1">Configuración inicial del proyecto con React 19 y TypeScript</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-300 font-medium">✓ Completado</span>
+                </div>
+                <div class="mt-3 h-1 w-full bg-[#1a1a22] rounded-full overflow-hidden">
+                  <div class="h-full w-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full"></div>
+                </div>
+              </div>
+
+              <div class="glass p-4 rounded-xl border border-blue-500/30 card-interactive stagger-item" style="animation-delay: 350ms;">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h4 class="text-white font-semibold">BN-003: Panel Visión + Claude API</h4>
+                    <p class="text-sm text-gray-400 mt-1">Integración de Claude API y panel de visión del proyecto</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs bg-blue-500/20 text-blue-300 font-medium">⚡ En Progreso</span>
+                </div>
+                <div class="mt-3 h-1 w-full bg-[#1a1a22] rounded-full overflow-hidden">
+                  <div class="h-full w-2/3 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar (Statistics Summary) -->
+    <div class="w-72 bg-[#0d0d12] border-l border-[#2a2a3a] p-6 overflow-auto">
+      <h3 class="text-sm font-semibold text-white mb-4 uppercase tracking-wide">📊 Estadísticas</h3>
+      <div class="space-y-4">
+        <div class="text-center">
+          <p class="text-3xl font-bold text-white">0</p>
+          <p class="text-xs text-gray-500 uppercase mt-1">Total</p>
+        </div>
+        <div class="w-full h-px bg-[#2a2a3a]"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="text-center">
+            <p class="text-2xl font-bold text-emerald-400">0</p>
+            <p class="text-xs text-gray-500 mt-1">✓ OK</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-bold text-red-400">0</p>
+            <p class="text-xs text-gray-500 mt-1">✕ Error</p>
+          </div>
+        </div>
+        <div class="w-full h-px bg-[#2a2a3a]"></div>
+        <p class="text-xs text-gray-400 text-center leading-relaxed">
+          Progreso: <span class="text-purple-300 font-semibold">0%</span>
+        </p>
+        <div class="w-full h-2 bg-[#1a1a22] rounded-full overflow-hidden">
+          <div class="h-full w-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full" style="animation: slideWidth 3s ease-out infinite;"></div>
+        </div>
+      </div>
+
+      <div class="mt-8">
+        <h4 class="text-sm font-semibold text-white mb-3">🏗️ Stack</h4>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2.5 py-1 rounded-lg text-xs bg-blue-500/20 text-blue-300 font-medium">React</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs bg-purple-500/20 text-purple-300 font-medium">TypeScript</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs bg-cyan-500/20 text-cyan-300 font-medium">Vite</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/20 text-amber-300 font-medium">Tailwind</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes slideWidth {
+      0% {
+        width: 0%;
+      }
+      50% {
+        width: 70%;
+      }
+      100% {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <script>
+    // Agregar interactividad simple
+    document.querySelectorAll('.card-interactive').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.02)';
+      });
+      card.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+      });
+    });
+
+    document.querySelectorAll('.btn-interactive').forEach(btn => {
+      btn.addEventListener('mousedown', function() {
+        this.style.transform = 'scale(0.95)';
+      });
+      btn.addEventListener('mouseup', function() {
+        this.style.transform = 'translateY(-2px)';
+      });
+    });
+  </script>
+</body>
+</html>

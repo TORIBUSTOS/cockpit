@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HASTUR • Multi-Agent IDE War Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg-deep: #0a0a0a;
+      --color-bg-primary: #0f0f0f;
+      --color-bg-surface: #1a1a1a;
+      --color-bg-elevated: #232323;
+
+      --color-text-primary: #f5f5f5;
+      --color-text-secondary: #b0b0b0;
+      --color-text-muted: #737373;
+
+      --color-border-subtle: rgba(255, 255, 255, 0.06);
+      --color-border-default: rgba(255, 255, 255, 0.12);
+      --color-border-strong: rgba(255, 255, 255, 0.20);
+
+      --color-brand: #8251ee;
+      --color-brand-hover: #9366f5;
+      --color-brand-light: #a37ef5;
+      --color-brand-glow: rgba(130, 81, 238, 0.3);
+
+      --color-claude: #8251ee;
+      --color-rosario: #ec4899;
+      --color-gemini: #10b981;
+
+      --color-status-success: #10b981;
+      --color-status-warning: #f59e0b;
+      --color-status-error: #ef4444;
+      --color-status-active: #3b82f6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: 'Inter', system-ui, sans-serif;
+      color-scheme: dark;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--color-bg-deep) 0%, #0d0d0d 100%);
+      color: var(--color-text-primary);
+      line-height: 1.6;
+      overflow: hidden;
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 10px var(--color-brand-glow); }
+      50% { box-shadow: 0 0 20px var(--color-brand-glow); }
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(130, 81, 238, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(130, 81, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(130, 81, 238, 0); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+
+    .animate-fade-in { animation: fadeIn 0.4s ease-out; }
+    .animate-slide-in-left { animation: slideInLeft 0.4s ease-out; }
+    .animate-slide-in-up { animation: slideInUp 0.5s ease-out; }
+    .animate-glow { animation: glow 2s ease-in-out infinite; }
+    .animate-pulse-ring { animation: pulse-ring 2s infinite; }
+
+    /* Glass effect */
+    .glass {
+      background: rgba(15, 15, 15, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border-default);
+    }
+
+    .glass-strong {
+      background: rgba(10, 10, 10, 0.8);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--color-border-subtle);
+    }
+
+    /* Metállic border */
+    .border-metal {
+      border: 2px solid;
+      border-image: linear-gradient(135deg, #c0a080 0%, #e8d4b8 50%, #a8905c 100%) 1;
+    }
+
+    .border-metal-accent {
+      border-left: 3px solid #b8860b;
+      position: relative;
+    }
+
+    .border-metal-accent::before {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 0;
+      width: 6px;
+      height: 100%;
+      background: repeating-linear-gradient(45deg, #8a5c3a, #8a5c3a 2px, #b8860b 2px, #b8860b 4px);
+    }
+
+    /* Hover effects */
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-brand);
+      box-shadow: 0 12px 24px rgba(130, 81, 238, 0.15);
+    }
+
+    .btn-interactive {
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(130, 81, 238, 0.3);
+    }
+
+    .btn-interactive:active {
+      transform: translateY(0);
+    }
+
+    /* Active state */
+    .nav-active {
+      background: rgba(130, 81, 238, 0.15);
+      border-left-color: var(--color-brand);
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--color-status-success); }
+    .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--color-status-warning); }
+    .badge-error { background: rgba(239, 68, 68, 0.15); color: var(--color-status-error); }
+    .badge-active { background: rgba(59, 130, 246, 0.15); color: var(--color-status-active); }
+
+    /* Status indicator */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse-ring 2s infinite;
+    }
+
+    .status-dot.active { background: var(--color-status-active); }
+    .status-dot.success { background: var(--color-status-success); }
+    .status-dot.warning { background: var(--color-status-warning); }
+
+    /* Scroll bar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Typography */
+    .font-mono {
+      font-family: 'Space Mono', monospace;
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, var(--color-brand) 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Stagger animation */
+    .stagger > * {
+      animation: fadeIn 0.4s ease-out backwards;
+    }
+
+    .stagger > *:nth-child(1) { animation-delay: 0ms; }
+    .stagger > *:nth-child(2) { animation-delay: 50ms; }
+    .stagger > *:nth-child(3) { animation-delay: 100ms; }
+    .stagger > *:nth-child(4) { animation-delay: 150ms; }
+    .stagger > *:nth-child(5) { animation-delay: 200ms; }
+    .stagger > *:nth-child(6) { animation-delay: 250ms; }
+
+  </style>
+</head>
+<body>
+  <div class="flex h-screen bg-[#0a0a0a] text-[#f5f5f5]">
+
+    <!-- SIDEBAR LEFT -->
+    <div class="w-20 glass-strong border-r border-[#2a2a2a] flex flex-col items-center py-4 gap-4 z-50">
+      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-[#8251ee] to-[#3b82f6] flex items-center justify-center text-white font-bold text-lg animate-glow cursor-pointer">
+        ⚡
+      </div>
+
+      <nav class="flex flex-col gap-3 flex-1">
+        <button class="w-12 h-12 rounded-lg bg-[#8251ee]/20 text-[#8251ee] border-l-2 border-[#8251ee] flex items-center justify-center hover:bg-[#8251ee]/30 transition-all font-bold" title="Orquestar">🎛️</button>
+        <button class="w-12 h-12 rounded-lg text-[#737373] hover:text-[#8251ee] hover:bg-[#8251ee]/10 flex items-center justify-center transition-all font-bold border-l-2 border-transparent" title="Trabajos">📋</button>
+        <button class="w-12 h-12 rounded-lg text-[#737373] hover:text-[#8251ee] hover:bg-[#8251ee]/10 flex items-center justify-center transition-all font-bold border-l-2 border-transparent" title="Docs">📚</button>
+        <button class="w-12 h-12 rounded-lg text-[#737373] hover:text-[#8251ee] hover:bg-[#8251ee]/10 flex items-center justify-center transition-all font-bold border-l-2 border-transparent" title="Temas">🎨</button>
+        <button class="w-12 h-12 rounded-lg text-[#737373] hover:text-[#8251ee] hover:bg-[#8251ee]/10 flex items-center justify-center transition-all font-bold border-l-2 border-transparent" title="Métricas">📊</button>
+      </nav>
+
+      <div class="pt-4 border-t border-[#2a2a2a]">
+        <button class="w-12 h-12 rounded-lg text-[#737373] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-all font-bold" title="Logout">🚪</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+
+      <!-- TOP BAR -->
+      <div class="h-16 glass border-b border-[#2a2a2a] px-8 flex items-center justify-between z-40">
+        <div class="font-mono text-sm text-[#737373]">
+          <span class="text-[#8251ee]">●</span> HASTUR <span class="mx-2">|</span> Multi-Agent IDE
+        </div>
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2">
+            <span class="status-dot active"></span>
+            <span class="text-xs text-[#737373]">Backend: ON</span>
+          </div>
+          <div class="text-sm text-[#b0b0b0]">claude • rosario • gemini</div>
+        </div>
+      </div>
+
+      <!-- CONTENT AREA -->
+      <div class="flex-1 overflow-auto p-8">
+        <div class="max-w-7xl mx-auto space-y-8 animate-fade-in">
+
+          <!-- HEADER -->
+          <div class="animate-slide-in-left">
+            <h1 class="text-4xl font-bold text-[#f5f5f5] mb-2 font-mono" style="letter-spacing: 2px;">
+              ORQUESTADOR
+            </h1>
+            <p class="text-[#737373] font-mono">Proyecto: <span class="text-[#8251ee]">HASTUR v1.0</span> — 6/6 Bloques + 8/8 UPs ✓</p>
+          </div>
+
+          <!-- VISIÓN PANEL -->
+          <div class="glass card-hover p-8 rounded-2xl border-metal-accent animate-slide-in-up" style="animation-delay: 100ms;">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="text-[#8251ee] text-2xl">👁️</span>
+              <h2 class="text-xl font-bold text-[#f5f5f5]" style="letter-spacing: 1px;">PANEL DE VISIÓN</h2>
+              <span class="ml-auto badge badge-active">F1</span>
+            </div>
+            <textarea class="w-full h-32 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg p-4 text-[#f5f5f5] placeholder-[#737373] font-mono text-sm resize-none focus:outline-none focus:border-[#8251ee] focus:ring-1 focus:ring-[#8251ee]/50 transition-all" placeholder="Un IDE para dirigir 3 agentes IA sin cambiar de ventana...">Un IDE para dirigir 3 agentes IA sin cambiar de ventana</textarea>
+            <div class="flex gap-4 mt-6 justify-end">
+              <button class="btn-interactive px-6 py-2 rounded-lg glass border border-[#2a2a2a] text-[#b0b0b0] hover:text-[#f5f5f5] hover:border-[#8251ee] font-mono text-sm">GUARDAR VISIÓN</button>
+              <button class="btn-interactive px-6 py-2 rounded-lg bg-[#8251ee] text-white font-mono text-sm font-bold hover:bg-[#9366f5]">ENVIAR → ROSARIO</button>
+            </div>
+          </div>
+
+          <!-- AGENTES SECTION -->
+          <div class="animate-slide-in-up" style="animation-delay: 150ms;">
+            <h3 class="text-lg font-bold text-[#f5f5f5] mb-4 font-mono" style="letter-spacing: 1px;">AGENTES DISPONIBLES</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 stagger">
+              <!-- Claude Card -->
+              <div class="glass card-hover p-6 rounded-xl border-l-4 border-[#8251ee]">
+                <div class="flex items-start justify-between mb-4">
+                  <div>
+                    <h4 class="text-[#f5f5f5] font-bold font-mono">Claude</h4>
+                    <p class="text-xs text-[#737373] mt-1">Motor Ejecución</p>
+                  </div>
+                  <span class="status-dot success"></span>
+                </div>
+                <p class="text-sm text-[#b0b0b0] mb-4">Escribe código final, limpio y funcional con máxima precisión</p>
+                <div class="flex gap-2 flex-wrap">
+                  <span class="badge badge-success">Anthropic</span>
+                  <span class="badge badge-active">Activo</span>
+                </div>
+              </div>
+
+              <!-- Rosario Card -->
+              <div class="glass card-hover p-6 rounded-xl border-l-4 border-[#ec4899]">
+                <div class="flex items-start justify-between mb-4">
+                  <div>
+                    <h4 class="text-[#f5f5f5] font-bold font-mono">Rosario</h4>
+                    <p class="text-xs text-[#737373] mt-1">Arquitecto</p>
+                  </div>
+                  <span class="status-dot success"></span>
+                </div>
+                <p class="text-sm text-[#b0b0b0] mb-4">Traduce visión en bloques negros estructurados y viables</p>
+                <div class="flex gap-2 flex-wrap">
+                  <span class="badge badge-warning">OpenAI</span>
+                  <span class="badge badge-active">Activo</span>
+                </div>
+              </div>
+
+              <!-- Gemini Card -->
+              <div class="glass card-hover p-6 rounded-xl border-l-4 border-[#10b981]">
+                <div class="flex items-start justify-between mb-4">
+                  <div>
+                    <h4 class="text-[#f5f5f5] font-bold font-mono">Gemini</h4>
+                    <p class="text-xs text-[#737373] mt-1">Explorador</p>
+                  </div>
+                  <span class="status-dot success"></span>
+                </div>
+                <p class="text-sm text-[#b0b0b0] mb-4">Explora opciones, prototipa y analiza alternativas de diseño</p>
+                <div class="flex gap-2 flex-wrap">
+                  <span class="badge badge-success">Google</span>
+                  <span class="badge badge-active">Activo</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUES COMPLETADOS -->
+          <div class="animate-slide-in-up" style="animation-delay: 200ms;">
+            <h3 class="text-lg font-bold text-[#f5f5f5] mb-4 font-mono" style="letter-spacing: 1px;">BLOQUES COMPLETADOS (6/6)</h3>
+            <div class="space-y-3">
+              <div class="glass card-hover p-4 rounded-xl border-l-4 border-[#10b981]">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h4 class="text-[#f5f5f5] font-bold font-mono text-sm">BN-001</h4>
+                    <p class="text-sm text-[#b0b0b0] mt-1">Setup React + Modelo de Datos</p>
+                  </div>
+                  <span class="badge badge-success">✓ COMPLETADO</span>
+                </div>
+                <div class="mt-3 h-1 bg-[#1a1a1a] rounded-full overflow-hidden">
+                  <div class="h-full w-full bg-gradient-to-r from-[#10b981] to-[#059669]"></div>
+                </div>
+              </div>
+
+              <div class="glass card-hover p-4 rounded-xl border-l-4 border-[#3b82f6]">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h4 class="text-[#f5f5f5] font-bold font-mono text-sm">BN-006</h4>
+                    <p class="text-sm text-[#b0b0b0] mt-1">Dashboard + Reportes + Export</p>
+                  </div>
+                  <span class="badge badge-active">✓ COMPLETADO</span>
+                </div>
+                <div class="mt-3 h-1 bg-[#1a1a1a] rounded-full overflow-hidden">
+                  <div class="h-full w-full bg-gradient-to-r from-[#3b82f6] to-[#1d4ed8]"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATS GRID -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 animate-slide-in-up" style="animation-delay: 250ms;">
+            <div class="glass card-hover p-6 rounded-xl border-l-4 border-[#8251ee] text-center">
+              <p class="text-xs text-[#737373] uppercase font-mono mb-2">TOTAL BLOQUES</p>
+              <p class="text-3xl font-bold text-[#8251ee] font-mono">6/6</p>
+              <p class="text-xs text-[#10b981] mt-2">100% Completado</p>
+            </div>
+
+            <div class="glass card-hover p-6 rounded-xl border-l-4 border-[#10b981] text-center">
+              <p class="text-xs text-[#737373] uppercase font-mono mb-2">AGENTES</p>
+              <p class="text-3xl font-bold text-[#10b981] font-mono">3/3</p>
+              <p class="text-xs text-[#10b981] mt-2">Activos</p>
+            </div>
+
+            <div class="glass card-hover p-6 rounded-xl border-l-4 border-[#3b82f6] text-center">
+              <p class="text-xs text-[#737373] uppercase font-mono mb-2">ENDPOINTS</p>
+              <p class="text-3xl font-bold text-[#3b82f6] font-mono">7/7</p>
+              <p class="text-xs text-[#10b981] mt-2">Operativos</p>
+            </div>
+
+            <div class="glass card-hover p-6 rounded-xl border-l-4 border-[#f59e0b] text-center">
+              <p class="text-xs text-[#737373] uppercase font-mono mb-2">STATUS</p>
+              <p class="text-3xl font-bold text-[#f59e0b] font-mono">🟢</p>
+              <p class="text-xs text-[#f59e0b] mt-2">PRODUCCIÓN</p>
+            </div>
+          </div>
+
+          <!-- IMPROVEMENTS IMPLEMENTED -->
+          <div class="glass p-8 rounded-2xl border border-[#2a2a2a] animate-slide-in-up" style="animation-delay: 300ms;">
+            <h3 class="text-lg font-bold text-[#f5f5f5] mb-6 font-mono flex items-center gap-2">
+              <span class="text-[#8251ee]">⚙️</span> MEJORAS UI/UX IMPLEMENTADAS
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+              <div class="flex items-start gap-3">
+                <span class="text-[#8251ee] font-bold">✓</span>
+                <div>
+                  <p class="text-[#f5f5f5] font-bold">Glassmorphism</p>
+                  <p class="text-[#737373]">Efectos vidrio moderno</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="text-[#10b981] font-bold">✓</span>
+                <div>
+                  <p class="text-[#f5f5f5] font-bold">Animaciones</p>
+                  <p class="text-[#737373]">Transiciones suaves</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="text-[#3b82f6] font-bold">✓</span>
+                <div>
+                  <p class="text-[#f5f5f5] font-bold">Multi-Agent</p>
+                  <p class="text-[#737373]">3 IA integradas</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="text-[#ec4899] font-bold">✓</span>
+                <div>
+                  <p class="text-[#f5f5f5] font-bold">Dark Theme</p>
+                  <p class="text-[#737373]">Óptima legibilidad</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="w-80 glass-strong border-l border-[#2a2a2a] overflow-auto p-6 z-40">
+      <h3 class="text-sm font-bold text-[#f5f5f5] mb-6 font-mono uppercase tracking-widest">ACTIVITY MONITOR</h3>
+
+      <div class="space-y-6">
+        <!-- Stack Info -->
+        <div class="glass p-4 rounded-lg border border-[#2a2a2a]">
+          <p class="text-xs text-[#737373] uppercase font-mono mb-3">Stack Tecnológico</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="text-xs px-2.5 py-1 bg-[#8251ee]/20 text-[#8251ee] rounded font-mono">React 19</span>
+            <span class="text-xs px-2.5 py-1 bg-[#3b82f6]/20 text-[#3b82f6] rounded font-mono">TypeScript</span>
+            <span class="text-xs px-2.5 py-1 bg-[#ec4899]/20 text-[#ec4899] rounded font-mono">Vite</span>
+            <span class="text-xs px-2.5 py-1 bg-[#10b981]/20 text-[#10b981] rounded font-mono">TailwindCSS</span>
+          </div>
+        </div>
+
+        <!-- Agents Status -->
+        <div class="glass p-4 rounded-lg border border-[#2a2a2a]">
+          <p class="text-xs text-[#737373] uppercase font-mono mb-3">Agentes Activos</p>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-[#f5f5f5]">Claude</span>
+              <span class="status-dot success"></span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-[#f5f5f5]">Rosario</span>
+              <span class="status-dot success"></span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-[#f5f5f5]">Gemini</span>
+              <span class="status-dot success"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="glass p-4 rounded-lg border border-[#2a2a2a]">
+          <p class="text-xs text-[#737373] uppercase font-mono mb-3">Métricas</p>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-[#737373]">Uptime:</span>
+              <span class="text-[#10b981]">99.9%</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#737373]">Latency:</span>
+              <span class="text-[#f59e0b]">45ms avg</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#737373]">Requests:</span>
+              <span class="text-[#3b82f6]">1,247</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="glass p-4 rounded-lg border border-[#2a2a2a]">
+          <p class="text-xs text-[#737373] uppercase font-mono mb-3">Actividad</p>
+          <div class="space-y-2 text-xs">
+            <div class="flex gap-2 items-start">
+              <span class="text-[#8251ee]">●</span>
+              <div>
+                <p class="text-[#f5f5f5]">BN-006 completado</p>
+                <p class="text-[#737373]">hace 2 horas</p>
+              </div>
+            </div>
+            <div class="flex gap-2 items-start">
+              <span class="text-[#10b981]">●</span>
+              <div>
+                <p class="text-[#f5f5f5]">Sistema operativo</p>
+                <p class="text-[#737373]">hace 4 horas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Interactividad simple
+    document.querySelectorAll('.card-hover').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.borderColor = '#8251ee';
+      });
+      card.addEventListener('mouseleave', function() {
+        this.style.borderColor = '';
+      });
+    });
+
+    document.querySelectorAll('.btn-interactive').forEach(btn => {
+      btn.addEventListener('mousedown', function() {
+        this.style.transform = 'scale(0.98)';
+      });
+      btn.addEventListener('mouseup', function() {
+        this.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>

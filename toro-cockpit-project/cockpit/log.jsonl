@@ -1,0 +1,3 @@
+{"ts":"2026-03-31T10:00:00","type":"system","text":"Proyecto inicializado — TORO Cockpit"}
+{"ts":"2026-03-31T10:30:00","type":"block","actor":"claude","action":"completado","blockId":"BN-001","detail":"Setup React + modelo de datos completado. TypeScript compila sin errores.","noteForNext":"BN-002: instalar shadcn/ui antes del layout. App.tsx es placeholder listo para reemplazar."}
+{"ts":"2026-03-31T11:00:00","type":"block","actor":"claude","action":"completado","blockId":"BN-002","detail":"Layout IDE completo — ActivityBar, TopBar, Terminal, 3 vistas. shadcn/ui inicializado. TypeScript sin errores.","noteForNext":"BN-003: reemplazar views/Orquestar.tsx con panel real de visión + pipeline."}

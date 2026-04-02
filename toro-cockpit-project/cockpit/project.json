@@ -1,0 +1,15 @@
+{
+  "name": "HASTUR",
+  "id": "PRJ-001",
+  "status": "active",
+  "stack": ["React", "TypeScript", "Vite", "TailwindCSS v3"],
+  "created": "2026-03-31",
+  "description": "HASTUR - El Rey de Amarillo. IDE de orquestación para TORO Vibe Coding. Dirección de 3 agentes IA desde un centro de comando.",
+  "agents": {
+    "rosario": { "llm": "ChatGPT", "role": "Arquitecto" },
+    "gemini": { "llm": "Gemini", "role": "Explorador" },
+    "claude": { "llm": "Claude", "role": "Motor" }
+  },
+  "blocks_count": 6,
+  "blocks_completed": 2
+}
